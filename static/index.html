@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Age and Gender Detector</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: Inter, system-ui, sans-serif;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(circle at top, #1f2937, #0f172a);
+        color: #f8fafc;
+      }
+
+      main {
+        width: min(720px, 92vw);
+        padding: 2rem;
+        border-radius: 1rem;
+        background: rgba(15, 23, 42, 0.85);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+      }
+
+      h1 {
+        margin-top: 0;
+      }
+
+      form {
+        display: grid;
+        gap: 1rem;
+      }
+
+      button {
+        border: 0;
+        border-radius: 0.5rem;
+        padding: 0.75rem 1rem;
+        background: #2563eb;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      #preview {
+        max-width: 100%;
+        border-radius: 0.75rem;
+        display: none;
+      }
+
+      pre {
+        white-space: pre-wrap;
+        background: #020617;
+        padding: 1rem;
+        border-radius: 0.75rem;
+        overflow: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Age and Gender Detector</h1>
+      <p>Upload a photo with a visible face to predict age range and gender.</p>
+      <form id="upload-form">
+        <input id="image-input" type="file" accept="image/*" required />
+        <button type="submit">Detect</button>
+      </form>
+      <img id="preview" alt="Uploaded preview" />
+      <pre id="results">Results will appear here.</pre>
+    </main>
+    <script>
+      const form = document.getElementById("upload-form");
+      const input = document.getElementById("image-input");
+      const preview = document.getElementById("preview");
+      const results = document.getElementById("results");
+
+      input.addEventListener("change", () => {
+        const file = input.files?.[0];
+        if (!file) return;
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const file = input.files?.[0];
+        if (!file) return;
+
+        const formData = new FormData();
+        formData.append("image", file);
+        results.textContent = "Running detection...";
+
+        const response = await fetch("/api/detect", {
+          method: "POST",
+          body: formData,
+        });
+
+        const payload = await response.json();
+        if (!response.ok) {
+          results.textContent = payload.detail || "Detection failed.";
+          return;
+        }
+
+        results.textContent = JSON.stringify(payload, null, 2);
+      });
+    </script>
+  </body>
+</html>
