@@ -1,0 +1,22 @@
+{
+  "name": "Age and Gender Detector",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "user": "ubuntu",
+  "install": "./scripts/install.sh",
+  "terminals": [
+    {
+      "name": "web-server",
+      "command": "python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload",
+      "description": "FastAPI development server for age and gender detection"
+    }
+  ],
+  "ports": [
+    {
+      "name": "web",
+      "port": 8000
+    }
+  ]
+}
