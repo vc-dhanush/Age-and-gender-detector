@@ -1,5 +1,5 @@
 {
-  "name": "Age and Gender Detector",
+  "name": "Microscopy Cell Analysis",
   "build": {
     "dockerfile": "Dockerfile",
     "context": ".."
@@ -8,15 +8,24 @@
   "install": "./scripts/install.sh",
   "terminals": [
     {
-      "name": "web-server",
-      "command": "python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload",
-      "description": "FastAPI development server for age and gender detection"
+      "name": "backend-api",
+      "command": "python3 -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload",
+      "description": "FastAPI microscopy analysis backend"
+    },
+    {
+      "name": "frontend-dev",
+      "command": "cd frontend && npm run dev -- --host 0.0.0.0 --port 5173",
+      "description": "React/Vite frontend development server"
     }
   ],
   "ports": [
     {
-      "name": "web",
+      "name": "backend",
       "port": 8000
+    },
+    {
+      "name": "frontend",
+      "port": 5173
     }
   ]
 }
